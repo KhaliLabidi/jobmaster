@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sprint 4 – Advanced AI-Powered Interview Features</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 25px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: "▸";
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        select, input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background-color: #f59e0b;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #d97706;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4b5563;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .recording-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .recording-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-text {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .timer {
+            margin-left: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .analysis-results {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .analysis-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            background-color: #f8f9fa;
+        }
+
+        .analysis-item h4 {
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+
+        .score-high {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .score-medium {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .score-low {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .filler-words {
+            background-color: #fff3cd;
+            border-left-color: #f59e0b;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .filler-word-item {
+            display: inline-block;
+            background-color: #fef3c7;
+            padding: 5px 12px;
+            margin: 5px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #92400e;
+        }
+
+        .question-display {
+            background-color: #e0e7ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .question-display h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .confidence-meter {
+            width: 100%;
+            height: 30px;
+            background-color: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ef4444 0%, #f59e0b 50%, #10b981 100%);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .suggestions {
+            background-color: #f0f9ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .suggestions h4 {
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+
+        .suggestions ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .suggestions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .icon {
+            font-size: 1.2em;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>JobMaster AI</h1>
+        </div>
+
+        <div class="content">
+            <!-- HA-14: Difficulty Level Selection -->
+            <div class="section">
+                <div class="section-title">HA-14: Difficulty Level Selection for AI Questions</div>
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="difficulty">Select Difficulty Level (T-14.1)</label>
+                        <select id="difficulty">
+                            <option value="easy">Easy - Entry Level</option>
+                            <option value="medium" selected>Medium - Intermediate</option>
+                            <option value="hard">Hard - Advanced</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="jobRole">Select Job Role (T-15.1)</label>
+                        <select id="jobRole">
+                            <option value="software-engineer">Software Engineer</option>
+                            <option value="data-scientist">Data Scientist</option>
+                            <option value="product-manager">Product Manager</option>
+                            <option value="ux-designer">UX Designer</option>
+                            <option value="marketing-manager">Marketing Manager</option>
+                            <option value="sales-manager">Sales Manager</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn-primary" id="generateQuestionBtn">
+                    <span class="icon">✨</span> Generate AI Question (T-14.2, T-15.2)
+                </button>
+                <div id="questionDisplay" class="question-display hidden">
+                    <h3>Generated Question:</h3>
+                    <div class="question-text" id="questionText"></div>
+                </div>
+            </div>
+
+            <!-- HA-9: Record & Evaluate Answers -->
+            <div class="section">
+                <div class="section-title">Record & Evaluate Answers</div>
+                <div class="recording-status" id="recordingStatus">
+                    <div class="recording-indicator hidden" id="recordingIndicator"></div>
+                    <span class="status-text" id="statusText">Ready to record</span>
+                    <span class="timer" id="timer">00:00</span>
+                </div>
+                <div class="button-group">
+                    <button class="btn-success" id="recordBtn">
+                        <span class="icon">🎤</span> Start Recording (ST-9.1.1)
+                    </button>
+                    <button class="btn-warning" id="pauseBtn" disabled>
+                        <span class="icon">⏸</span> Pause (ST-9.1.1)
+                    </button>
+                    <button class="btn-success" id="resumeBtn" disabled>
+                        <span class="icon">▶</span> Resume (ST-9.1.1)
+                    </button>
+                    <button class="btn-danger" id="stopBtn" disabled>
+                        <span class="icon">⏹</span> Stop Recording (ST-9.1.1)
+                    </button>
+                    <button class="btn-secondary" id="playBtn" disabled>
+                        <span class="icon">🔊</span> Playback (T-9.2)
+                    </button>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Audio Format: AI-Compatible (ST-9.1.2)</label>
+                    <input type="text" value="WAV/MP3 - 16kHz, 16-bit, Mono" readonly style="background-color: #f0f0f0;">
+                </div>
+            </div>
+
+            <!-- HA-8: Voice Answer Analysis -->
+            <div class="section">
+                <div class="section-title">Voice Answer Analysis using AI</div>
+                <div class="form-group">
+                    <label>Real-time Transcription (ST-8.1.1, ST-8.1.2)</label>
+                    <textarea id="transcription" placeholder="Your spoken answer will be transcribed here in real-time..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Microphone Status</label>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div id="micStatus" style="width: 12px; height: 12px; border-radius: 50%; background-color: #10b981;"></div>
+                        <span id="micStatusText">Microphone ready - Audio quality: Good</span>
+                    </div>
+                </div>
+                <button class="btn-primary" id="analyzeBtn" disabled>
+                    <span class="icon">🤖</span> Analyze Answer with LLM (T-8.2)
+                </button>
+                <div id="analysisResults" class="analysis-results hidden">
+                    <h3 style="margin-bottom: 20px; color: #333;">AI Analysis Results (T-8.3)</h3>
+                    
+                    <div class="analysis-item">
+                        <h4>
+                            <span class="icon">📊</span> Confidence Score
+                            <span class="score score-high" id="confidenceScore">85%</span>
+                        </h4>
+                        <div class="confidence-meter">
+                            <div class="confidence-fill" id="confidenceFill" style="width: 85%;">85%</div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-item">
+                        <h4>
+                            <span class="icon">🎭</span> Tone Analysis
+                            <span class="score score-high" id="toneScore">Professional</span>
+                        </h4>
+                        <p id="toneDetails">Your tone is professional and engaging. You maintain a positive and confident demeanor throughout your response.</p>
+                    </div>
+
+                    <div class="analysis-item">
+                        <h4>
+                            <span class="icon">💬</span> Clarity
+                            <span class="score score-high" id="clarityScore">Excellent</span>
+                        </h4>
+                        <p id="clarityDetails">Your speech is clear and well-articulated. The message is easy to understand and well-structured.</p>
+                    </div>
+
+                    <div class="analysis-item">
+                        <h4>
+                            <span class="icon">💪</span> Confidence Level
+                            <span class="score score-medium" id="confidenceLevel">Good</span>
+                        </h4>
+                        <p id="confidenceDetails">You demonstrate good confidence, though there's room to project more authority in certain areas.</p>
+                    </div>
+
+                    <div class="analysis-item">
+                        <h4>
+                            <span class="icon">🎯</span> Relevance
+                            <span class="score score-high" id="relevanceScore">Highly Relevant</span>
+                        </h4>
+                        <p id="relevanceDetails">Your answer directly addresses the question and provides relevant examples and context.</p>
+                    </div>
+
+                    <div class="suggestions">
+                        <h4><span class="icon">💡</span> Suggested Improvements</h4>
+                        <ul id="suggestionsList">
+                            <li>Consider adding more specific examples to strengthen your points</li>
+                            <li>Work on reducing hesitation pauses</li>
+                            <li>Practice maintaining consistent pace throughout your answer</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HA-13: Filler Word Detection -->
+            <div class="section">
+                <div class="section-title">Filler Word Detection via AI</div>
+                <div id="fillerWordResults" class="filler-words hidden">
+                    <h4 style="margin-bottom: 15px; color: #92400e;">
+                        <span class="icon">🔍</span> Detected Filler Words (T-13.1)
+                    </h4>
+                    <div id="fillerWordList">
+                        <!-- Filler words will be displayed here -->
+                    </div>
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #f59e0b;">
+                        <strong>Total Filler Words:</strong> <span id="fillerWordCount">0</span>
+                        <strong style="margin-left: 20px;">Frequency:</strong> <span id="fillerWordFrequency">0 per minute</span>
+                    </div>
+                </div>
+                <div id="fillerWordFeedback" class="suggestions hidden">
+                    <h4><span class="icon">📝</span> AI-Generated Feedback to Reduce Filler Words (T-13.2)</h4>
+                    <ul id="fillerWordSuggestions">
+                        <!-- Feedback will be displayed here -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let isRecording = false;
+        let isPaused = false;
+        let recordingStartTime = null;
+        let pausedTime = 0;
+        let timerInterval = null;
+        let audioChunks = [];
+
+        // DOM elements
+        const recordBtn = document.getElementById('recordBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resumeBtn = document.getElementById('resumeBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const playBtn = document.getElementById('playBtn');
+        const generateQuestionBtn = document.getElementById('generateQuestionBtn');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const transcription = document.getElementById('transcription');
+        const questionDisplay = document.getElementById('questionDisplay');
+        const questionText = document.getElementById('questionText');
+        const analysisResults = document.getElementById('analysisResults');
+        const recordingIndicator = document.getElementById('recordingIndicator');
+        const statusText = document.getElementById('statusText');
+        const timer = document.getElementById('timer');
+        const fillerWordResults = document.getElementById('fillerWordResults');
+        const fillerWordFeedback = document.getElementById('fillerWordFeedback');
+
+        // Question templates based on role and difficulty
+        const questionTemplates = {
+            'software-engineer': {
+                easy: "Can you explain what a variable is in programming?",
+                medium: "Describe the difference between a stack and a queue. When would you use each?",
+                hard: "Explain how you would design a distributed caching system that handles cache invalidation across multiple nodes while maintaining consistency."
+            },
+            'data-scientist': {
+                easy: "What is the difference between supervised and unsupervised learning?",
+                medium: "How would you handle missing data in a dataset? Walk through your approach.",
+                hard: "Design an A/B testing framework for a recommendation system. How would you measure statistical significance and handle multiple variants?"
+            },
+            'product-manager': {
+                easy: "What is a product roadmap and why is it important?",
+                medium: "How would you prioritize features when resources are limited?",
+                hard: "You need to launch a new feature that conflicts with existing user workflows. How would you manage this transition and ensure user adoption?"
+            },
+            'ux-designer': {
+                easy: "What is user-centered design?",
+                medium: "Walk me through your design process from research to implementation.",
+                hard: "How would you redesign a complex enterprise application to improve usability while maintaining all existing functionality?"
+            },
+            'marketing-manager': {
+                easy: "What is the difference between marketing and advertising?",
+                medium: "How would you measure the ROI of a social media campaign?",
+                hard: "Design a go-to-market strategy for a new product in a saturated market. What channels would you prioritize and why?"
+            },
+            'sales-manager': {
+                easy: "What is the sales funnel?",
+                medium: "How do you handle objections from potential customers?",
+                hard: "You need to increase sales by 50% in the next quarter. What strategies would you implement and how would you measure success?"
+            }
+        };
+
+        // Generate AI question
+        generateQuestionBtn.addEventListener('click', () => {
+            const jobRole = document.getElementById('jobRole').value;
+            const difficulty = document.getElementById('difficulty').value;
+            
+            const question = questionTemplates[jobRole]?.[difficulty] || 
+                           `Tell me about your experience in ${jobRole.replace('-', ' ')}.`;
+            
+            questionText.textContent = question;
+            questionDisplay.classList.remove('hidden');
+            
+            // Reset previous analysis
+            transcription.value = '';
+            analysisResults.classList.add('hidden');
+            fillerWordResults.classList.add('hidden');
+            fillerWordFeedback.classList.add('hidden');
+        });
+
+        // Recording controls
+        recordBtn.addEventListener('click', () => {
+            startRecording();
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            pauseRecording();
+        });
+
+        resumeBtn.addEventListener('click', () => {
+            resumeRecording();
+        });
+
+        stopBtn.addEventListener('click', () => {
+            stopRecording();
+        });
+
+        playBtn.addEventListener('click', () => {
+            playRecording();
+        });
+
+        function startRecording() {
+            isRecording = true;
+            isPaused = false;
+            recordingStartTime = Date.now();
+            pausedTime = 0;
+            
+            recordBtn.disabled = true;
+            pauseBtn.disabled = false;
+            stopBtn.disabled = false;
+            playBtn.disabled = true;
+            resumeBtn.disabled = true;
+            
+            recordingIndicator.classList.remove('hidden');
+            statusText.textContent = 'Recording in progress...';
+            
+            startTimer();
+            
+            // Simulate real-time transcription
+            simulateTranscription();
+        }
+
+        function pauseRecording() {
+            isPaused = true;
+            pausedTime += Date.now() - recordingStartTime;
+            
+            pauseBtn.disabled = true;
+            resumeBtn.disabled = false;
+            recordingIndicator.classList.add('hidden');
+            statusText.textContent = 'Recording paused';
+            
+            clearInterval(timerInterval);
+        }
+
+        function resumeRecording() {
+            isPaused = false;
+            recordingStartTime = Date.now();
+            
+            pauseBtn.disabled = false;
+            resumeBtn.disabled = true;
+            recordingIndicator.classList.remove('hidden');
+            statusText.textContent = 'Recording in progress...';
+            
+            startTimer();
+        }
+
+        function stopRecording() {
+            isRecording = false;
+            isPaused = false;
+            
+            recordBtn.disabled = false;
+            pauseBtn.disabled = true;
+            resumeBtn.disabled = true;
+            stopBtn.disabled = true;
+            playBtn.disabled = false;
+            analyzeBtn.disabled = false;
+            
+            recordingIndicator.classList.add('hidden');
+            statusText.textContent = 'Recording stopped';
+            
+            clearInterval(timerInterval);
+            timer.textContent = '00:00';
+            
+            // Simulate final transcription
+            if (!transcription.value) {
+                transcription.value = "This is a simulated AI transcription of your recorded answer. In a real implementation, this would be generated by a speech-to-text API.";
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (!isPaused && isRecording) {
+                    const elapsed = pausedTime + (Date.now() - recordingStartTime);
+                    const seconds = Math.floor(elapsed / 1000);
+                    const minutes = Math.floor(seconds / 60);
+                    const displaySeconds = seconds % 60;
+                    timer.textContent = `${String(minutes).padStart(2, '0')}:${String(displaySeconds).padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        function simulateTranscription() {
+            // Simulate real-time transcription
+            const sampleText = "This is a simulated real-time transcription. In a real implementation, this would be generated by a speech-to-text API that processes audio in real-time.";
+            let index = 0;
+            const typeInterval = setInterval(() => {
+                if (!isRecording || isPaused) {
+                    clearInterval(typeInterval);
+                    return;
+                }
+                if (index < sampleText.length) {
+                    transcription.value = sampleText.substring(0, index + 1);
+                    index++;
+                } else {
+                    clearInterval(typeInterval);
+                }
+            }, 50);
+        }
+
+        function playRecording() {
+            alert('Playing recording... (In a real implementation, this would play the recorded audio file)');
+        }
+
+        // Analyze answer with AI
+        analyzeBtn.addEventListener('click', () => {
+            if (!transcription.value.trim()) {
+                alert('Please record and transcribe an answer first.');
+                return;
+            }
+            
+            // Simulate AI analysis
+            performAIAnalysis();
+            detectFillerWords();
+        });
+
+        function performAIAnalysis() {
+            // Simulate AI analysis results
+            const confidence = Math.floor(Math.random() * 30) + 70; // 70-100%
+            const toneOptions = ['Professional', 'Enthusiastic', 'Confident', 'Thoughtful'];
+            const clarityOptions = ['Excellent', 'Good', 'Clear'];
+            const confidenceLevels = ['Excellent', 'Good', 'Moderate'];
+            const relevanceOptions = ['Highly Relevant', 'Relevant', 'Somewhat Relevant'];
+            
+            document.getElementById('confidenceScore').textContent = `${confidence}%`;
+            document.getElementById('confidenceFill').style.width = `${confidence}%`;
+            document.getElementById('confidenceFill').textContent = `${confidence}%`;
+            
+            document.getElementById('toneScore').textContent = toneOptions[Math.floor(Math.random() * toneOptions.length)];
+            document.getElementById('clarityScore').textContent = clarityOptions[Math.floor(Math.random() * clarityOptions.length)];
+            document.getElementById('confidenceLevel').textContent = confidenceLevels[Math.floor(Math.random() * confidenceLevels.length)];
+            document.getElementById('relevanceScore').textContent = relevanceOptions[0];
+            
+            analysisResults.classList.remove('hidden');
+        }
+
+        function detectFillerWords() {
+            // Simulate filler word detection
+            const fillerWords = ['um', 'uh', 'like', 'you know', 'so', 'well', 'actually'];
+            const detected = [];
+            const text = transcription.value.toLowerCase();
+            
+            fillerWords.forEach(word => {
+                const regex = new RegExp(`\\b${word}\\b`, 'gi');
+                const matches = text.match(regex);
+                if (matches) {
+                    detected.push({ word, count: matches.length });
+                }
+            });
+            
+            if (detected.length > 0) {
+                const fillerWordList = document.getElementById('fillerWordList');
+                fillerWordList.innerHTML = '';
+                
+                let totalCount = 0;
+                detected.forEach(item => {
+                    const span = document.createElement('span');
+                    span.className = 'filler-word-item';
+                    span.textContent = `${item.word} (${item.count}x)`;
+                    fillerWordList.appendChild(span);
+                    totalCount += item.count;
+                });
+                
+                document.getElementById('fillerWordCount').textContent = totalCount;
+                const duration = parseInt(timer.textContent.split(':')[0]) * 60 + parseInt(timer.textContent.split(':')[1]) || 1;
+                const frequency = Math.round((totalCount / duration) * 60);
+                document.getElementById('fillerWordFrequency').textContent = `${frequency} per minute`;
+                
+                fillerWordResults.classList.remove('hidden');
+                
+                // Generate feedback
+                const suggestions = [
+                    `You used "${detected[0].word}" ${detected[0].count} times. Try pausing briefly instead of using filler words.`,
+                    'Practice speaking more slowly to give yourself time to think without using filler words.',
+                    'Record yourself speaking and listen back to identify patterns in your filler word usage.',
+                    'Use the "pause and think" technique: take a 2-3 second pause before answering complex questions.'
+                ];
+                
+                const suggestionsList = document.getElementById('fillerWordSuggestions');
+                suggestionsList.innerHTML = '';
+                suggestions.forEach(suggestion => {
+                    const li = document.createElement('li');
+                    li.textContent = suggestion;
+                    suggestionsList.appendChild(li);
+                });
+                
+                fillerWordFeedback.classList.remove('hidden');
+            } else {
+                fillerWordResults.classList.add('hidden');
+                fillerWordFeedback.classList.add('hidden');
+            }
+        }
+
+        // Initialize
+        console.log('AI-Powered Interview Features UI initialized');
+    </script>
+</body>
+</html>
